@@ -687,7 +687,7 @@ export default function Home() {
           <h2 className="mx-auto mt-5 max-w-3xl text-5xl font-medium leading-tight md:text-7xl">
             Let&apos;s build something great.
           </h2>
-          <a href="mailto:fauzanbayu123@gmail.com" className="btn-ring mt-10">
+          <a href="mailto:contact@bayusamudra.com" className="btn-ring mt-10">
             Get in touch <FaPlay size={9} />
           </a>
           <p className="mt-10 min-h-5 text-sm text-mist">{localTime && `Local time ${localTime}`}</p>

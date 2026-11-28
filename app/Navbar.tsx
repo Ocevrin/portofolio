@@ -76,7 +76,7 @@ export default function Navbar({ show = true }: { show?: boolean }) {
 
           {/* Tombol kontak (desktop) */}
           <a
-            href="mailto:fauzanbayu123@gmail.com"
+            href="mailto:contact@bayusamudra.com"
             className="btn-ring hidden px-5 py-2.5 md:inline-flex"
           >
             Contact me <FaPlay size={9} />
@@ -118,7 +118,7 @@ export default function Navbar({ show = true }: { show?: boolean }) {
                 </a>
               ))}
               <a
-                href="mailto:fauzanbayu123@gmail.com"
+                href="mailto:contact@bayusamudra.com"
                 className="btn-ring mt-2 flex w-full"
               >
                 Contact me <FaPlay size={9} />
