@@ -29,19 +29,11 @@ body {
   --color-line: rgb(26 26 26 / 0.14);
 }
 
-.on-volt {
-  background: var(--color-volt);
-  color: var(--color-ink);
-  --color-mist: #2f3a10;
-  --color-line: rgb(26 26 26 / 0.22);
-}
-
 .on-coal {
   background: var(--color-coal);
 }
 
-.on-paper :focus-visible,
-.on-volt :focus-visible {
+.on-paper :focus-visible {
   outline-color: var(--color-ink);
 }
 

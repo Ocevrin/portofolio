@@ -350,7 +350,7 @@ function TiltPhoto() {
   );
 }
 
-const cardTones = ["on-paper", "on-volt", "on-coal"];
+const cardTones = ["on-paper", "on-coal"];
 
 function ProjectCard({ project, index }: { project: (typeof projectsData)[number]; index: number }) {
   const repo = project.repoLink === "#" ? "" : project.repoLink;
