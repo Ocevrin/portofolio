@@ -1,84 +1,138 @@
 "use client";
 
-import { useState, useEffect, useRef, FormEvent, ChangeEvent, MouseEvent as ReactMouseEvent } from "react";
+import { useState, useEffect, useSyncExternalStore, MouseEvent as ReactMouseEvent } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence, animate, useInView, useMotionValue, useSpring, Variants } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig, useMotionValue, useSpring } from "framer-motion";
 import Link from "next/link";
 import {
   FaLinkedinIn,
   FaGithub,
   FaInstagram,
-  FaMailBulk,
+  FaPlay,
   FaExternalLinkAlt,
-  FaCode,
   FaTimes,
-  FaMapMarkerAlt,
 } from "react-icons/fa";
 import IdCardLanyard from "./IdCardLanyard";
+import DotWave from "./DotWave";
 import Navbar from "./Navbar";
 
 // Data dummy untuk workexperience Projects, Certificates, dan Tech Stack
 const workExperiences = [
   {
-    role: "Full-Stack Web Developer Intern (Intership)",
-    company: "Dinas Komunikasi Dan Informatika Kabupaten Karanganyar",
+    role: "Full-Stack Web Developer Intern",
+    company: "Karanganyar Regency Communication and Informatics Office",
     period: "Feb 2025 - Apr 2025",
     logo: "/work/diskominfo.png", // Letakkan gambar logo di folder public/
-    description: "Mengembangkan dan memelihara sistem informasi desa berbasis WordPress dan fullstack web, mencakup perancangan UI/UX responsif, integrasi API, serta optimasi kinerja sistem.",
+    description: "Built and maintained village information systems with WordPress and fullstack web technology, including responsive UI/UX design, API integration, and performance optimization.",
   },
   {
     role: "Freelance Web Developer",
     company: "-",
     period: "2024 - Present",
     logo: "/work/freelance.png", // Letakkan gambar logo di folder public/
-    description: "Mengembangkan berbagai aplikasi web kustom untuk klien menggunakan stack seperti Laravel,React.js, Next.js, SQL, Dan Wordpress sesuai kebutuhan bisnis",
+    description: "Build custom web applications for clients with Laravel, React.js, Next.js, SQL, and WordPress, matched to their business needs.",
   },
 ];
 
 const projectsData = [
   {
+    id: "corvid",
+    title: "Corvid",
+    category: "Web3 AI Trading",
+    desc: "AI trading toolkit on Robinhood Chain: follow smart-money wallets, check token risk, and swap from your own wallet.",
+    image: "/projects/corvid.webp",
+    webLink: "https://corvidagent.com/",
+    repoLink: "https://github.com/CorvidProject/Corvid",
+    techs: ["TypeScript", "Next.js", "Fastify", "PostgreSQL", "viem", "WebGL"],
+    features: ["Live token terminal", "Token risk check", "Smart wallet leaderboard", "Agent builder with simulation and alerts"]
+  },
+  {
+    id: "nexa",
+    title: "NEXA",
+    category: "Web3 AI Agent",
+    desc: "An AI agent on X that commits every prediction on-chain before posting it, so the track record cannot be edited.",
+    image: "/projects/nexa.webp",
+    webLink: "https://nexaagent.tech/",
+    repoLink: "https://github.com/project-nexaAI/nexa-ai",
+    techs: ["TypeScript", "Next.js", "Three.js", "Solidity", "viem", "Fastify"],
+    features: ["Commit-reveal proof for predictions", "Automatic scoring with Chainlink prices", "Launch radar with red flags", "Contract risk analysis"]
+  },
+  {
+    id: "elysia",
+    title: "ELYSIA",
+    category: "Web3 AI Analyst",
+    desc: "An AI analyst on Robinhood Chain that commits each call on-chain before it is published.",
+    image: "/projects/elysia.webp",
+    webLink: "https://elysiasealed.tech/",
+    repoLink: "https://github.com/ElysiaSealed/Elysia",
+    techs: ["TypeScript", "Next.js", "Three.js", "Solidity", "viem", "Fastify"],
+    features: ["On-chain prediction ledger", "Rule-based content guard", "Human approval before publishing", "Rug radar and burn tracker"]
+  },
+  {
+    id: "fides",
+    title: "FIDES",
+    category: "Web3 Ratings Platform",
+    desc: "Credibility ratings from AAA to D for crypto influencers, built from public data.",
+    image: "/projects/fides.webp",
+    webLink: "https://fidesratings.tech/",
+    repoLink: "https://github.com/FidesRating/Fides",
+    techs: ["TypeScript", "Next.js", "Three.js", "NestJS", "Solidity", "PostgreSQL"],
+    features: ["Ratings with outlook and watch", "Scorecard reviewed by a human committee", "Right of reply and appeal", "Source evidence for every call"]
+  },
+  {
+    id: "siliqua",
+    title: "Siliqua",
+    category: "Web3 Market (Testnet)",
+    desc: "On-chain GPU rent indexes and a weekly prediction market, running on Robinhood Chain Testnet.",
+    image: "/projects/siliqua.webp",
+    webLink: "https://siliqua.tech/",
+    repoLink: "https://github.com/siliqua-labs/siliqua-protocol",
+    techs: ["TypeScript", "Next.js", "Three.js", "Solidity", "Python", "viem"],
+    features: ["GPU rent index published on-chain", "Compute narrative index", "Weekly YES/NO market", "24-hour average price settlement"]
+  },
+  {
     id: "desa-lemahbang",
-    title: "Website Desa Lemahbang",
+    title: "Lemahbang Village Website",
     category: "Laravel Development",
     desc: "Building a Laravel-based Website for village profile and administration.",
     image: "/project1.png",
     webLink: "https://lemahbangdesa.smartsense.my.id",
-    repoLink: "https://github.com/Bayusmd/Website-Desa",
-    techs: ["Laravel", "Tailwind CSS", "MySQL", "RestAPI"],
-    features: ["Profil Desa", "Manajemen Surat Administrasi", "Berita Desa & Pengumuman", "Notifikasi Wa otomatis untuk permohonan surat"]
+    repoLink: "https://github.com/Ocevrin/Website-Desa",
+    techs: ["Laravel", "Tailwind CSS", "MySQL", "REST API"],
+    features: ["Village profile", "Administrative letter management", "Village news and announcements", "Automatic WhatsApp notifications for letter requests"]
   },
   {
     id: "desa-paseban",
-    title: "Website Desa Paseban",
+    title: "Paseban Village Website",
     category: "WordPress Development",
     desc: "Redesign of a WordPress-based website for official village government information.",
     image: "/project3.png",
     webLink: "https://paseban.karanganyarkab.go.id",
     repoLink: "#",
-    techs: ["WordPress", "Elementor", "Divibuilder"],
-    features: ["Informasi Publik", "Struktur Organisasi", "Transparansi Anggaran"]
+    techs: ["WordPress", "Elementor", "Divi Builder"],
+    features: ["Public information", "Organizational structure", "Budget transparency"]
   },
   {
     id: "booking-futsal",
-    title: "Website Booking Futsal",
+    title: "Futsal Booking Website",
     category: "Fullstack Laravel",
     desc: "Building a Laravel-based Website for booking futsal fields seamlessly.",
     image: "/project5.png",
     webLink: "",
-    repoLink: "https://github.com/Bayusmd/web-booking-futsal",
+    repoLink: "https://github.com/Ocevrin/web-booking-futsal",
     techs: ["Laravel", "Bootstrap", "MySQL"],
-    features: ["Sistem Jadwal Realtime", "Booking Lapangan", "Manajemen Pembayaran"]
+    features: ["Real-time scheduling", "Field booking", "Payment management"]
   },
   {
     id: "outlet-management",
-    title: "Website Management Outlet",
+    title: "Outlet Management Website",
     category: "Fullstack Web App",
-    desc: "Building a Website Management Outlet (Ginastel Management App).",
+    desc: "Building an outlet management website (Ginastel Management App).",
     image: "/project8.png",
     webLink: "",
-    repoLink: "https://github.com/Bayusmd/Ginastel-Management-App",
+    repoLink: "https://github.com/Ocevrin/Ginastel-Management-App",
     techs: ["Laravel", "JavaScript", "Tailwind CSS"],
-    features: ["Manajemen Stok Barang", "Laporan Keuangan Harian", "Kasir Outlet"]
+    features: ["Stock management", "Daily financial reports", "Outlet cashier"]
   },
   {
     id: "kuiskuy-app",
@@ -87,9 +141,9 @@ const projectsData = [
     desc: "Interactive quiz mobile application built for fun learning.",
     image: "/project4.png",
     webLink: "",
-    repoLink: "https://github.com/Bayusmd/quizapp",
+    repoLink: "https://github.com/Ocevrin/quizapp",
     techs: ["Android Studio", "Java", "Firebase"],
-    features: ["Sistem Skor & Leaderboard", "Kategori Kuis Beragam", "Desain UI Responsif"]
+    features: ["Scoring and leaderboard", "Multiple quiz categories", "Responsive UI design"]
   },
   {
     id: "cinequick-ui",
@@ -100,7 +154,7 @@ const projectsData = [
     webLink: "https://www.figma.com/design/OI6bH1Xs7YCl8bqXIPmZgA/Desain-UI-CineQuick?node-id=0-1&t=FbyoMQryADVI1cla-1",
     repoLink: "#",
     techs: ["Figma", "UI/UX Research", "Prototyping"],
-    features: ["User Flow Pemesanan Bioskop", "Wireframing", "High-Fidelity Design"]
+    features: ["Cinema booking user flow", "Wireframing", "High-fidelity design"]
   },
   {
     id: "vapestore-ui",
@@ -111,15 +165,15 @@ const projectsData = [
     webLink: "https://www.figma.com/design/HauK3sQa0oxxk5tvuLKmp5/Untitled?node-id=0-1&t=3mbe6ToZ9Kbvdzyl-1",
     repoLink: "#",
     techs: ["Figma", "Design System"],
-    features: ["Dashboard Kasir", "Manajemen Produk", "Interface Clean & Modern"]
+    features: ["Cashier dashboard", "Product management", "Clean, modern interface"]
   }
 ];
 
 const certificatesData = [
   {
-    title: "Sertifikat Magang Diskominfo Kabupaten Karanganyar",
+    title: "Internship Certificate",
     image: "/kominfo.png", // Ganti dengan path gambar sertifikat asli Anda
-    issuer: "Diskominfo Kabupaten Karanganyar"
+    issuer: "Karanganyar Regency Communication and Informatics Office"
   },
   // Tambahkan sertifikat lain di sini jika ada
 ];
@@ -130,10 +184,10 @@ const techStackData = [
   { name: "WordPress", icon: "/tech/wordpress.png" },
   { name: "Android Studio", icon: "/tech/android.png" },
   { name: "Next.js", icon: "/tech/nextjs.png" },
-  { name: "react.js", icon: "/tech/react.png" },
+  { name: "React.js", icon: "/tech/react.png" },
   { name: "TypeScript", icon: "/tech/typescript.png" },
   { name: "Python", icon: "/tech/python.png" },       
-  { name: "Bootstrap css", icon: "/tech/bootstrap.png" },
+  { name: "Bootstrap CSS", icon: "/tech/bootstrap.png" },
   { name: "Tailwind CSS", icon: "/tech/tailwind.png" },
   { name: "PHP", icon: "/tech/php.png" },
   { name: "MySQL", icon: "/tech/mysql.png" },
@@ -146,47 +200,81 @@ const techStackData = [
 const educationData = [
   {
     logo: "/ums.png",
-    title: "S1 Teknik Informatika",
+    title: "Bachelor of Informatics Engineering",
     subtitle: "Universitas Muhammadiyah Surakarta",
     period: "2022 - 2026",
-    extra: "IPK 3.81",
+    extra: "GPA 3.81",
   },
   {
     logo: "/sma.png",
-    title: "MIPA",
+    title: "Mathematics and Natural Sciences",
     subtitle: "SMAN Jumapolo",
     period: "2018 - 2021",
   },
 ];
 
-const aboutContainer: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12 } },
-};
+const socials = [
+  { label: "GitHub", Icon: FaGithub, href: "https://github.com/Ocevrin" },
+  { label: "LinkedIn", Icon: FaLinkedinIn, href: "https://www.linkedin.com/in/fauzan-bayu-samudra-3061a1440" },
+  { label: "Instagram", Icon: FaInstagram, href: "https://www.instagram.com/bayu_samudra.id" },
+];
 
-const aboutItem: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
-};
+const tabs = [
+  { id: "projects", label: "Projects" },
+  { id: "certificates", label: "Certificates" },
+  { id: "techstack", label: "Tech Stack" },
+] as const;
 
-// Angka yang berhitung naik dari 0
-function CountUp({ to, decimals = 0, suffix = "" }: { to: number; decimals?: number; suffix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
+const roles = ["Fullstack web developer", "Laravel developer", "UI/UX designer", "WordPress developer"];
+
+// Teks yang diketik dan dihapus bergantian
+function TypingRole() {
+  const [index, setIndex] = useState(0);
+  const [length, setLength] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+  const word = roles[index];
 
   useEffect(() => {
-    if (!inView) return;
-    const controls = animate(0, to, {
-      duration: 1.6,
-      ease: "easeOut",
-      onUpdate: (v) => {
-        if (ref.current) ref.current.textContent = v.toFixed(decimals) + suffix;
-      },
-    });
-    return () => controls.stop();
-  }, [inView, to, decimals, suffix]);
+    const complete = !deleting && length === word.length;
+    const timer = setTimeout(() => {
+      if (complete) setDeleting(true);
+      else if (deleting && length === 0) {
+        setDeleting(false);
+        setIndex((i) => (i + 1) % roles.length);
+      } else setLength(length + (deleting ? -1 : 1));
+    }, complete ? 1400 : deleting ? 40 : 90);
+    return () => clearTimeout(timer);
+  }, [length, deleting, word]);
 
-  return <span ref={ref}>{(0).toFixed(decimals) + suffix}</span>;
+  return (
+    <>
+      <span className="sr-only">{roles.join(", ")}</span>
+      <span aria-hidden="true" className="motion-reduce:hidden">
+        {word.slice(0, length)}
+        <span className="ml-1 animate-[caret-blink_1.05s_steps(1)_infinite]">_</span>
+      </span>
+      <span aria-hidden="true" className="hidden motion-reduce:inline">{roles[0]}</span>
+    </>
+  );
+}
+
+function SocialLinks() {
+  return (
+    <div className="flex gap-3">
+      {socials.map(({ label, Icon, href }) => (
+        <a
+          key={label}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={label}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-mist transition-colors hover:border-volt hover:text-volt"
+        >
+          <Icon size={16} />
+        </a>
+      ))}
+    </div>
+  );
 }
 
 type TimelineEntry = {
@@ -198,82 +286,43 @@ type TimelineEntry = {
   extra?: string;
 };
 
-// Timeline vertikal dengan logo di setiap item
+// Daftar riwayat dengan logo di setiap item
 function Timeline({ items }: { items: TimelineEntry[] }) {
   return (
-    <div className="relative pl-8">
-      {/* Garis yang menggambar diri dari atas */}
-      <motion.div
-        initial={{ scaleY: 0 }}
-        whileInView={{ scaleY: 1 }}
-        viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 1.2, ease: "easeOut" }}
-        style={{ originY: 0 }}
-        className="absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-blue-500 to-blue-500/10"
-      />
-
-      <div className="space-y-4">
-        {items.map((it, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ delay: i * 0.15, duration: 0.5 }}
-            className="relative"
-          >
-            {/* Titik penanda */}
-            <span className="absolute -left-8 top-6 h-3.5 w-3.5 rounded-full bg-blue-500 ring-4 ring-black" />
-
-            <motion.div
-              whileHover={{ y: -3 }}
-              className="flex items-start gap-4 rounded-xl border border-gray-800 bg-zinc-900/60 p-4 transition-colors hover:border-blue-500/50"
-            >
-              {/* Logo */}
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gray-800">
-                <Image src={it.logo} alt={`Logo ${it.subtitle}`} width={36} height={36} className="object-contain" />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <h4 className="text-sm font-bold md:text-base">{it.title}</h4>
-                <p className="text-xs text-gray-400 md:text-sm">{it.subtitle}</p>
-
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 text-xs font-medium text-blue-400">
-                    {it.period}
-                  </span>
-                  {it.extra && (
-                    <span className="rounded-full border border-yellow-500/20 bg-yellow-500/10 px-2.5 py-0.5 text-xs font-medium text-yellow-400">
-                      ⭐ {it.extra}
-                    </span>
-                  )}
-                </div>
-
-                {it.description && (
-                  <p className="mt-3 text-xs leading-relaxed text-gray-500">{it.description}</p>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
-        ))}
-      </div>
-    </div>
+    <ul className="divide-y divide-line border-y border-line">
+      {items.map((it) => (
+        <li key={it.title} className="flex items-start gap-5 py-6">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-white">
+            <Image src={it.logo} alt={`${it.subtitle} logo`} width={32} height={32} className="object-contain" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h4 className="font-semibold">{it.title}</h4>
+            <p className="mt-0.5 text-sm text-mist">{it.subtitle}</p>
+            <p className="mt-2 text-sm font-semibold text-olive">
+              {it.period}
+              {it.extra && <span className="ml-4">{it.extra}</span>}
+            </p>
+            {it.description && <p className="mt-3 text-sm leading-relaxed text-mist">{it.description}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-// Foto dengan efek miring mengikuti kursor + badge melayang
+// Foto dengan efek miring mengikuti kursor
 function TiltPhoto() {
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
-  const rotateX = useSpring(rx, { stiffness: 150, damping: 15 });
-  const rotateY = useSpring(ry, { stiffness: 150, damping: 15 });
+  const rotateX = useSpring(rx, { stiffness: 150, damping: 20 });
+  const rotateY = useSpring(ry, { stiffness: 150, damping: 20 });
 
   const onMove = (e: ReactMouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width - 0.5;
     const py = (e.clientY - r.top) / r.height - 0.5;
-    ry.set(px * 14);
-    rx.set(-py * 14);
+    ry.set(px * 8);
+    rx.set(-py * 8);
   };
   const reset = () => {
     rx.set(0);
@@ -281,646 +330,396 @@ function TiltPhoto() {
   };
 
   return (
-    <div style={{ perspective: 1000 }} onMouseMove={onMove} onMouseLeave={reset} className="group">
-      <motion.div style={{ rotateX, rotateY }} className="relative w-fit">
-        <Image
-          src="/bayu.jpeg"
-          width={300}
-          height={400}
-          alt="Fauzan Bayu"
-          className="h-auto w-64 rounded-xl object-cover shadow-xl md:w-[300px]"
-        />
-        <div className="absolute inset-0 -z-10 translate-x-4 translate-y-4 rounded-xl border-2 border-blue-500 transition-transform duration-300 group-hover:translate-x-6 group-hover:translate-y-6" />
-
-        {/* Badge melayang */}
-        <motion.span
-          animate={{ y: [0, -8, 0] }}
-          transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-          className="absolute -left-3 top-8 z-10 flex items-center gap-2 whitespace-nowrap rounded-full border border-zinc-700 bg-zinc-900/90 px-3 py-1.5 text-xs text-gray-200 backdrop-blur md:-left-8"
-        >
-          <FaCode className="text-blue-400" size={12} /> Fullstack Dev
-        </motion.span>
-        <motion.span
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut" }}
-          className="absolute -right-2 bottom-12 z-10 flex items-center gap-2 whitespace-nowrap rounded-full border border-zinc-700 bg-zinc-900/90 px-3 py-1.5 text-xs text-gray-200 backdrop-blur md:-right-8"
-        >
-          <FaMapMarkerAlt className="text-blue-400" size={12} /> Karanganyar
-        </motion.span>
-      </motion.div>
-    </div>
+    <figure className="w-full max-w-sm">
+      <div style={{ perspective: 1000 }} onMouseMove={onMove} onMouseLeave={reset}>
+        {/* Bingkai lengkung di atas, seperti potret wisuda */}
+        <motion.div style={{ rotateX, rotateY }} className="rounded-t-full border border-line p-3">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-t-full">
+            <Image
+              src="/bayu.jpeg"
+              fill
+              sizes="(min-width: 768px) 384px, 90vw"
+              alt="Fauzan Bayu"
+              className="origin-[50%_80%] scale-125 object-cover object-[50%_75%]"
+            />
+          </div>
+        </motion.div>
+      </div>
+      <figcaption className="mt-4 text-center text-sm text-mist">Karanganyar, Central Java</figcaption>
+    </figure>
   );
 }
 
+const cardTones = ["on-paper", "on-volt", "on-coal"];
 
-const roles = [
-  "Fullstack Web Developer",
-  "Laravel Developer",
-  "UI/UX Designer",
-  "WordPress Developer",
-];
-
-function TypingRole() {
-  const [index, setIndex] = useState(0);
-  const [text, setText] = useState("");
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    const current = roles[index];
-    const speed = deleting ? 40 : 90;
-
-    const timer = setTimeout(() => {
-      if (!deleting) {
-        setText(current.slice(0, text.length + 1));
-        if (text.length + 1 === current.length) {
-          setTimeout(() => setDeleting(true), 1400);
-        }
-      } else {
-        setText(current.slice(0, text.length - 1));
-        if (text.length - 1 === 0) {
-          setDeleting(false);
-          setIndex((i) => (i + 1) % roles.length);
-        }
-      }
-    }, speed);
-
-    return () => clearTimeout(timer);
-  }, [text, deleting, index]);
+function ProjectCard({ project, index }: { project: (typeof projectsData)[number]; index: number }) {
+  const repo = project.repoLink === "#" ? "" : project.repoLink;
+  const url = new URL(project.webLink || repo);
+  const address = url.host === "github.com" ? url.host + url.pathname : url.host;
 
   return (
-    <span>
-      <span className="text-blue-400">{text}</span>
-      <span className="ml-0.5 animate-pulse text-blue-400">|</span>
-    </span>
+    <article
+      className={`stack-card ${cardTones[index % cardTones.length]} grid grid-cols-1 gap-8 rounded-3xl border border-line p-5 shadow-[0_-12px_40px_rgb(0_0_0/0.4)] md:p-10 lg:min-h-[30rem] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center`}
+      style={{ top: `calc(5.5rem + ${Math.min(index, 4) * 0.75}rem)` }}
+    >
+      <div>
+        <p className="text-sm font-semibold text-mist">{project.category}</p>
+        <h3 className="mt-2 text-3xl font-medium leading-tight md:text-4xl">{project.title}</h3>
+        <p className="mt-4 text-sm leading-relaxed text-mist">{project.desc}</p>
+
+        <ul className="mt-5 list-disc space-y-1 pl-5 text-sm" aria-label="Key features">
+          {project.features.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
+
+        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies used">
+          {project.techs.map((t) => (
+            <li key={t} className="rounded-full border border-line px-3 py-1 text-xs font-semibold">
+              {t}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-7 flex flex-wrap gap-3">
+          {project.webLink && (
+            <a href={project.webLink} target="_blank" rel="noopener noreferrer" className="btn-ring">
+              {url.host.endsWith("figma.com") ? "View design" : "Visit website"} <FaExternalLinkAlt size={11} />
+            </a>
+          )}
+          {repo && (
+            <a href={repo} target="_blank" rel="noopener noreferrer" className="btn-ring">
+              View repository <FaGithub size={15} />
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* Screenshot dalam bingkai browser */}
+      <figure className="group order-first overflow-hidden rounded-xl bg-ink shadow-[0_30px_60px_-20px_rgb(0_0_0/0.55)] lg:order-none">
+        <figcaption className="flex items-center gap-3 px-4 py-3 text-paper">
+          <span aria-hidden="true" className="flex gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-volt" />
+            <span className="h-2.5 w-2.5 rounded-full bg-paper/30" />
+            <span className="h-2.5 w-2.5 rounded-full bg-paper/30" />
+          </span>
+          <span className="min-w-0 truncate rounded-full bg-paper/10 px-3 py-1 text-xs">{address}</span>
+        </figcaption>
+        <div className="relative aspect-[2/1] overflow-hidden">
+          <Image
+            src={project.image}
+            fill
+            sizes="(min-width: 1024px) 620px, 100vw"
+            alt={`${project.title} screenshot`}
+            className="object-cover object-top transition duration-700 group-hover:scale-105"
+          />
+        </div>
+      </figure>
+    </article>
   );
 }
 
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
-  
+
   // State untuk Portfolio Showcase Tabs ("projects" | "certificates" | "techstack")
-  const [activeTab, setActiveTab] = useState<"projects" | "certificates" | "techstack">("projects");
-  
-  // State untuk Halaman Detail Project (Menyimpan objek project yang sedang dibuka, atau null jika di menu utama)
-  const [selectedProject, setSelectedProject] = useState<typeof projectsData[0] | null>(null);
+  const [activeTab, setActiveTab] = useState<(typeof tabs)[number]["id"]>("projects");
 
   // State untuk Popup Gambar Sertifikat
   const [selectedCert, setSelectedCert] = useState<string | null>(null);
 
+  // Jam hanya dibaca di browser agar tidak bentrok dengan hasil render server
+  const localTime = useSyncExternalStore(
+    () => () => {},
+    () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+    () => "",
+  );
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false);
-    }, 2000);
+    }, 1500);
     return () => clearTimeout(timer);
   }, []);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const subject = `Pesan dari ${form.name}`;
-    const body = `Nama: ${form.name}\nEmail: ${form.email}\nPesan: ${form.message}`;
-    window.location.href = `mailto:fauzanbayu123@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       {/* Loading & Welcome Screen */}
       <AnimatePresence>
         {isLoading && (
           <motion.div
-            initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black text-white"
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-ink px-6 text-center"
           >
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5, repeat: Infinity, repeatType: "reverse" }}
-              className="flex items-center gap-3 mb-4"
-            >
-              <Image src="/profile.jpg" width={60} height={60} className="rounded-full border-2 border-blue-500" alt="Logo" />
-            </motion.div>
-            
-            <motion.h1
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.2, duration: 0.5 }}
-              className="text-2xl md:text-3xl font-bold tracking-wider"
-            >
-              Selamat Datang di <span className="text-blue-500">Portofolio Saya</span>
-            </motion.h1>
-            
-            <motion.p
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.4, duration: 0.5 }}
-              className="text-sm text-gray-400 mt-2"
-            >
-              Fauzan Bayu Samudra • Fullstack Developer
-            </motion.p>
-
-            <div className="w-48 h-1 bg-gray-800 rounded-full mt-6 overflow-hidden">
+            <p className="font-display text-3xl md:text-5xl">Fauzan Bayu Samudra</p>
+            <p className="mt-3 text-sm text-mist">Welcome to my portfolio</p>
+            <div className="mt-8 h-px w-48 overflow-hidden bg-line">
               <motion.div
-                initial={{ x: "-100%" }}
-                animate={{ x: "0%" }}
-                transition={{ duration: 1.8, ease: "easeInOut" }}
-                className="h-full bg-blue-500 w-full"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 1.4, ease: "easeInOut" }}
+                className="h-full w-full origin-left bg-volt"
               />
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <main className="bg-black text-white min-h-screen">
+      <main className="min-h-screen">
         {/* Navbar */}
         <Navbar show={!isLoading} />
 
-
-
         {/* Hero */}
-        <section
-          id="home"
-          className="relative grid md:grid-cols-2 items-center gap-10 px-6 md:px-10 pt-32 pb-20 md:pt-36 md:pb-28 overflow-hidden">
-          {/* Glow latar belakang */}
-          <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
-          <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-indigo-600/10 blur-3xl" />
+        <section id="home" className="relative overflow-x-clip">
+          <DotWave />
+          <div className="relative mx-auto grid min-h-svh w-full max-w-6xl grid-cols-1 content-center items-center gap-10 px-6 pb-20 pt-28 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:px-10">
+          <div className="relative z-10">
+            <h1 className="text-[clamp(3.25rem,8vw,6.5rem)] font-medium leading-[0.98] tracking-tight">
+              Fauzan Bayu Samudra
+            </h1>
 
-          <motion.div
-            className="relative z-10"
-            initial="hidden"
-            animate={!isLoading ? "show" : "hidden"}
-            variants={{
-              hidden: {},
-              show: { transition: { staggerChildren: 0.15, delayChildren: 0.2 } },
-            }}
-          >
-            {/* Badge status */}
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                show: { opacity: 1, y: 0 },
-              }}
-              className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1.5 mb-5"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
-              </span>
-              <span className="text-xs font-semibold text-blue-300">
-                Open for Freelance & Work
-              </span>
-            </motion.div>
-            
-            {/* Judul */}
-            <motion.h1
-              variants={{
-                hidden: { opacity: 0, y: 30 },
-                show: { opacity: 1, y: 0 },
-              }}
-              className="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight"
-            >
-              <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">
-                Fauzan
-              </span>{" "}
-              Bayu
-              <br />
-              <span className="bg-gradient-to-r from-blue-600 to-indigo-400 bg-clip-text text-transparent">
-                Samudra
-              </span>
-            </motion.h1>
-            
-            {/* Teks berganti otomatis */}
-            <motion.p
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                show: { opacity: 1, y: 0 },
-              }}
-              className="mt-4 text-lg md:text-xl font-semibold text-gray-200 h-8"
-            >
+            <p className="mt-6 min-h-8 font-display text-xl italic text-volt md:text-2xl">
               <TypingRole />
-            </motion.p>
-            
-            {/* Deskripsi */}
-            <motion.p
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                show: { opacity: 1, y: 0 },
-              }}
-              className="mt-4 text-gray-400 max-w-md leading-relaxed"
-            >
-              Saya seorang web developer yang fokus pada performa, desain modern, dan
-              hasil nyata.
-            </motion.p>
-            
-            {/* Tombol */}
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                show: { opacity: 1, y: 0 },
-              }}
-              className="mt-8 flex flex-wrap gap-4"
-            >
-              <motion.a
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                href="#showcase"
-                className="bg-blue-600 px-6 py-3 rounded-lg hover:bg-blue-700 text-sm font-medium shadow-lg shadow-blue-600/30"
-              >
-                Lihat Portfolio
-              </motion.a>
-              <motion.a
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.97 }}
+            </p>
+
+            <p className="mt-4 max-w-md leading-relaxed text-mist">
+              I am a web developer focused on performance, modern design, and real
+              results.
+            </p>
+
+            <div className="mt-9 flex flex-wrap gap-3">
+              <a href="#showcase" className="btn-ring">
+                View portfolio <FaPlay size={9} />
+              </a>
+              <a
                 href="/cv/Fauzan-Bayu-Samudra-CV.pdf"
                 download="Fauzan-Bayu-Samudra-CV.pdf"
-                className="border border-gray-600 px-6 py-3 rounded-lg hover:border-blue-500 hover:text-blue-400 text-sm font-medium"
+                className="btn-ring"
               >
-                Download CV
-              </motion.a>
-            </motion.div>
-            
-            {/* Social icons */}
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                show: { opacity: 1, y: 0 },
-              }}
-              className="mt-8 flex items-center gap-3"
-            >
-              <span className="text-xs text-gray-500 mr-1">Find me on</span>
-              {[
-                { icon: <FaGithub size={16} />, href: "https://github.com/Bayusmd" },
-                { icon: <FaLinkedinIn size={16} />, href: "https://www.linkedin.com/in/fauzan-bayu-samudra-3061a1440" },
-                { icon: <FaInstagram size={16} />, href: "https://www.instagram.com/bayu_samudra.id" },
-              ].map((s, i) => (
-                <motion.a
-                  key={i}
-                  whileHover={{ y: -3 }}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-800 text-gray-400 hover:border-blue-500 hover:text-blue-400 transition"
-                >
-                  {s.icon}
-                </motion.a>
-              ))}
-            </motion.div>
-            
-          </motion.div>
+                Download CV <FaPlay size={9} />
+              </a>
+            </div>
 
-
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-line pt-6">
+              <SocialLinks />
+              <p className="flex items-center gap-2 text-sm text-mist">
+                <span className="h-2 w-2 rounded-full bg-volt" />
+                Open for freelance and work
+              </p>
+            </div>
+          </div>
 
           {/* Komponen ID Card Lanyard Interaktif */}
-            <div className="order-first md:order-last mt-20 md:mt-0 flex justify-center items-center w-full">
-              <IdCardLanyard play={!isLoading} />
-            </div>
+          <div className="order-first -mb-28 mx-auto flex w-full max-w-72 items-center justify-center self-start md:order-last md:mb-0 md:max-w-none">
+            <IdCardLanyard play={!isLoading} />
+          </div>
+          </div>
         </section>
 
         {/* ABOUT & EDUCATION */}
         <section
           id="about"
-          className="scroll-mt-24 grid items-start gap-12 px-6 py-20 md:grid-cols-2 md:gap-10 md:px-10"
+          className="on-paper relative z-10 scroll-mt-24"
         >
-          {/* KIRI: teks, statistik, timeline */}
-          <motion.div
-            variants={aboutContainer}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.1 }}
-            className="order-last md:order-first"
-          >
-            <motion.p variants={aboutItem} className="mb-2 text-sm font-semibold text-blue-500">
-              ABOUT ME
-            </motion.p>
+          <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-14 px-6 py-24 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:px-10">
+            {/* KIRI: teks, statistik, timeline */}
+            <div className="order-last md:order-first">
+              <h2 className="text-4xl font-medium md:text-5xl">About Me</h2>
 
-            <motion.h2 variants={aboutItem} className="text-4xl font-bold">
-              Tentang Saya
-            </motion.h2>
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: 48 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3, duration: 0.6 }}
-              className="mb-6 mt-3 h-[3px] rounded-full bg-blue-600"
-            />
+              <p className="mt-8 max-w-xl leading-loose text-mist">
+                I hold a Bachelor&apos;s degree in Informatics Engineering from Universitas
+                Muhammadiyah Surakarta, with skills in web-based system development and IT
+                support. I am a <span className="font-semibold text-ink">Full Stack Web Developer</span>{" "}
+                focused on building modern applications from frontend to backend.
+              </p>
 
-            <motion.p variants={aboutItem} className="mb-4 leading-relaxed text-gray-400">
-              Saya lulusan S1 Teknik Informatika dari Universitas Muhammadiyah Surakarta
-              dengan keahlian pengembangan sistem digital berbasis web dan dukungan IT.
-              Saya adalah seorang{" "}
-              <span className="font-medium text-blue-400">Full Stack Web Developer</span>{" "}
-              yang fokus pada pembuatan aplikasi modern dari frontend hingga backend.
-            </motion.p>
+              <p className="mt-4 max-w-xl leading-loose text-mist">
+                I have experience building dynamic websites, APIs, and mobile apps with
+                modern technology, with a strong grasp of web development using{" "}
+                <span className="font-semibold text-ink">Laravel</span> and{" "}
+                <span className="font-semibold text-ink">WordPress</span>, as well as software
+                installation and troubleshooting.
+              </p>
 
-            <motion.p variants={aboutItem} className="mb-8 leading-relaxed text-gray-400">
-              Berpengalaman dalam membangun website dinamis, API, dan aplikasi mobile
-              menggunakan teknologi modern dengan pemahaman yang kuat tentang teknologi
-              web menggunakan <span className="font-medium text-blue-400">Laravel</span>{" "}
-              dan <span className="font-medium text-blue-400">WordPress</span>, serta
-              berpengalaman dalam instalasi dan troubleshooting perangkat lunak.
-            </motion.p>
+              {/* Statistik */}
+              <dl className="mt-12 grid grid-cols-2 gap-y-8 lg:grid-cols-4">
+                {[
+                  { value: "3.81", label: "GPA" },
+                  { value: `${projectsData.length}+`, label: "Projects" },
+                  { value: `${workExperiences.length}`, label: "Experience" },
+                  { value: "BSc", label: "Informatics" },
+                ].map((s) => (
+                  <div key={s.label} className="flex flex-col-reverse border-l border-line pl-5">
+                    <dt className="mt-1 text-sm text-mist">{s.label}</dt>
+                    <dd className="font-display text-4xl text-olive">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
 
-            {/* Statistik */}
-            <motion.div variants={aboutItem} className="mb-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[
-                { node: <CountUp to={3.81} decimals={2} />, label: "IPK" },
-                { node: <CountUp to={projectsData.length} suffix="+" />, label: "Projects" },
-                { node: <CountUp to={workExperiences.length} />, label: "Pengalaman" },
-                { node: <span>S1</span>, label: "Informatika" },
-              ].map((s) => (
-                <div
-                  key={s.label}
-                  className="rounded-xl border border-gray-800 bg-zinc-900/60 p-4 text-center transition-colors hover:border-blue-500/50"
-                >
-                  <p className="text-2xl font-bold text-white">{s.node}</p>
-                  <p className="mt-1 text-xs text-gray-500">{s.label}</p>
-                </div>
-              ))}
-            </motion.div>
-            
-            {/* Pendidikan */}
-            <motion.h3 variants={aboutItem} className="mb-4 text-xl font-bold text-gray-200">
-              Pendidikan
-            </motion.h3>
-            <Timeline items={educationData} />
-            
-            {/* Pengalaman kerja */}
-            <motion.h3 variants={aboutItem} className="mb-4 mt-10 text-xl font-bold text-gray-200">
-              Pengalaman Kerja
-            </motion.h3>
-            <Timeline
-              items={workExperiences.map((exp) => ({
-                logo: exp.logo,
-                title: exp.role,
-                subtitle: exp.company === "-" ? "Independen" : exp.company,
-                period: exp.period,
-                description: exp.description,
-              }))}
-            />
-          </motion.div>
-            
-          {/* KANAN: foto (di HP tampil paling atas, di desktop menempel saat scroll) */}
-          <div className="order-first flex justify-center md:order-last md:sticky md:top-28">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
+              {/* Pendidikan */}
+              <h3 className="mb-5 mt-16 text-2xl">Education</h3>
+              <Timeline items={educationData} />
+
+              {/* Pengalaman kerja */}
+              <h3 className="mb-5 mt-14 text-2xl">Work Experience</h3>
+              <Timeline
+                items={workExperiences.map((exp) => ({
+                  logo: exp.logo,
+                  title: exp.role,
+                  subtitle: exp.company === "-" ? "Independent" : exp.company,
+                  period: exp.period,
+                  description: exp.description,
+                }))}
+              />
+            </div>
+
+            {/* KANAN: foto (di HP tampil paling atas, di desktop menempel saat scroll) */}
+            <div className="order-first flex justify-center md:sticky md:top-28 md:order-last">
               <TiltPhoto />
-            </motion.div>
+            </div>
           </div>
         </section>
 
         {/* PORTFOLIO SHOWCASE SECTION (Projects, Certificates, Tech Stack) */}
-        <section id="showcase" className="scroll-mt-24 px-10 py-20 border-t border-gray-800">
-          <div className="max-w-6xl mx-auto text-center mb-10">
-            <h2 className="text-4xl font-bold tracking-tight mb-2">Portfolio Showcase</h2>
-            <p className="text-gray-400 text-sm md:text-base">
-              Explore my journey through projects, certifications, and technical expertise.
-            </p>
+        <section id="showcase" className="scroll-mt-20">
+          <div className="mx-auto min-h-svh max-w-6xl px-6 py-24 md:px-10">
+            <div className="mb-14 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <h2 className="text-5xl font-medium leading-none md:text-7xl">Portfolio Showcase</h2>
+                <p className="mt-5 max-w-md leading-relaxed text-mist">
+                  Explore my journey through projects, certifications, and technical expertise.
+                </p>
+              </div>
 
-            {/* Menu Navigasi Showcase ala Desain Referensi */}
-            <div className="inline-flex bg-zinc-900 border border-gray-800 p-1.5 rounded-full mt-8 shadow-inner">
-              <button
-                onClick={() => { setActiveTab("projects"); setSelectedProject(null); }}
-                className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${
-                  activeTab === "projects" ? "bg-zinc-800 text-blue-400 shadow-md border border-gray-700" : "text-gray-400 hover:text-white"
-                }`}
-              >
-                Projects
-              </button>
-              <button
-                onClick={() => { setActiveTab("certificates"); setSelectedProject(null); }}
-                className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${
-                  activeTab === "certificates" ? "bg-zinc-800 text-blue-400 shadow-md border border-gray-700" : "text-gray-400 hover:text-white"
-                }`}
-              >
-                Certificates
-              </button>
-              <button
-                onClick={() => { setActiveTab("techstack"); setSelectedProject(null); }}
-                className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${
-                  activeTab === "techstack" ? "bg-zinc-800 text-blue-400 shadow-md border border-gray-700" : "text-gray-400 hover:text-white"
-                }`}
-              >
-                Tech Stack
-              </button>
+              {/* Menu Navigasi Showcase */}
+              <div className="flex max-w-full gap-1 self-start overflow-x-auto rounded-full border border-line bg-coal p-1.5 lg:self-auto">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    aria-pressed={activeTab === tab.id}
+                    className={`relative cursor-pointer whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:-outline-offset-2 md:px-6 ${
+                      activeTab === tab.id ? "text-ink" : "text-mist hover:text-paper"
+                    }`}
+                  >
+                    {activeTab === tab.id && (
+                      <motion.span
+                        layoutId="showcase-tab"
+                        className="absolute inset-0 rounded-full bg-volt"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    <span className="relative">{tab.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
+
+            {/* KONTEN TAB: PROJECTS */}
+            {activeTab === "projects" && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-8">
+                {projectsData.map((project, idx) => (
+                  <ProjectCard key={project.id} project={project} index={idx} />
+                ))}
+              </motion.div>
+            )}
+
+            {/* KONTEN TAB: CERTIFICATES */}
+            {activeTab === "certificates" && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-8">
+                {certificatesData.map((cert) => (
+                  <article key={cert.title} className="on-coal grid grid-cols-1 gap-8 rounded-3xl border border-line p-5 md:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
+                    <div className="rounded-xl bg-paper p-3 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] md:p-5">
+                      <div className="relative aspect-[4/3]">
+                        <Image src={cert.image} fill sizes="(min-width: 1024px) 580px, 100vw" alt={cert.title} className="object-contain" />
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="text-3xl font-medium leading-tight md:text-4xl">{cert.title}</h3>
+                      <p className="mt-4 leading-relaxed text-mist">{cert.issuer}</p>
+                      <button onClick={() => setSelectedCert(cert.image)} className="btn-ring mt-8 cursor-pointer">
+                        View certificate <FaPlay size={9} />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </motion.div>
+            )}
+
+            {/* KONTEN TAB: TECH STACK */}
+            {activeTab === "techstack" && (
+              <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                {techStackData.map((tech) => (
+                  <li key={tech.name} className="group flex flex-col items-start gap-8 rounded-3xl border border-line bg-coal p-6 transition duration-300 hover:-translate-y-1 hover:bg-volt hover:text-ink">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white">
+                      <Image src={tech.icon} alt="" width={44} height={44} className="h-11 w-11 object-contain" />
+                    </span>
+                    <span className="font-display text-xl">{tech.name}</span>
+                  </li>
+                ))}
+              </motion.ul>
+            )}
           </div>
-
-          {/* KONTEN TAB: PROJECTS */}
-          {activeTab === "projects" && !selectedProject && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-              {projectsData.map((project) => (
-                <div
-                  key={project.id}
-                  onClick={() => setSelectedProject(project)}
-                  className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden cursor-pointer hover:border-blue-500/50 transition-all hover:-translate-y-1 group"
-                >
-                  <div className="overflow-hidden h-48 relative">
-                    <Image src={project.image} fill alt={project.title} className="object-cover group-hover:scale-105 transition duration-300" />
-                  </div>
-                  <div className="p-5">
-                    <span className="text-xs text-blue-500 font-semibold">{project.category}</span>
-                    <h3 className="font-bold text-lg mt-1 mb-2 text-white">{project.title}</h3>
-                    <p className="text-gray-400 text-sm line-clamp-2">{project.desc}</p>
-                    <span className="inline-block mt-4 text-blue-400 text-sm font-medium">Lihat Detail →</span>
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          )}
-
-          {/* HALAMAN DETAIL PROJECT (Muncul saat salah satu project diklik) */}
-          {activeTab === "projects" && selectedProject && (
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="max-w-4xl mx-auto bg-gray-900 border border-gray-800 rounded-2xl p-8 shadow-2xl">
-              {/* Tombol Back */}
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="text-blue-400 hover:text-blue-300 font-medium mb-6 flex items-center gap-2 text-sm"
-              >
-                ← Back to Projects
-              </button>
-          
-              {/* Judul & Deskripsi */}
-              <h2 className="text-3xl font-bold mb-2">{selectedProject.title}</h2>
-              <p className="text-gray-400 text-base mb-6 leading-relaxed">{selectedProject.desc}</p>
-          
-              {/* GAMBAR PREVIEW PROJECT (Ditambahkan di bawah deskripsi judul) */}
-              <div className="relative w-full h-[320px] md:h-[420px] rounded-xl overflow-hidden border border-gray-800 mb-8 shadow-lg">
-                <Image 
-                  src={selectedProject.image} 
-                  alt={selectedProject.title} 
-                  fill 
-                  className="object-cover" 
-                  priority
-                />
-              </div>
-          
-              {/* Grid Kotak Info Fitur & Teknologi */}
-              <div className="grid md:grid-cols-2 gap-4 mb-8">
-                <div className="bg-black/40 border border-gray-800 p-5 rounded-xl">
-                  <div className="flex items-center gap-2 text-blue-400 font-semibold mb-2">
-                    <FaCode /> {selectedProject.techs.length} Technologies Used
-                  </div>
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    {selectedProject.techs.map((t, idx) => (
-                      <span key={idx} className="bg-zinc-800 text-gray-300 px-3 py-1 rounded-md text-xs border border-gray-700">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                  
-                <div className="bg-black/40 border border-gray-800 p-5 rounded-xl">
-                  <div className="flex items-center gap-2 text-blue-400 font-semibold mb-2">
-                    ✨ Key Features
-                  </div>
-                  <ul className="list-disc list-inside text-sm text-gray-300 space-y-1 mt-2">
-                    {selectedProject.features.map((f, idx) => (
-                      <li key={idx}>{f}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-                  
-              {/* Link Tombol Eksternal */}
-              <div className="flex gap-4 flex-wrap">
-                {selectedProject.webLink ? (
-                  <a href={selectedProject.webLink} target="_blank" rel="noopener noreferrer" className="bg-blue-600 hover:bg-blue-700 px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 transition">
-                    <FaExternalLinkAlt size={14} /> Visit Website
-                  </a>
-                ) : (
-                  <span className="bg-zinc-800 text-gray-500 px-5 py-2.5 rounded-xl text-sm font-medium cursor-not-allowed">No Live Link</span>
-                )}
-
-                {selectedProject.repoLink && selectedProject.repoLink !== "#" ? (
-                  <a href={selectedProject.repoLink} target="_blank" rel="noopener noreferrer" className="border border-gray-700 hover:border-blue-500 px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 transition">
-                    <FaGithub size={16} /> View Repository
-                  </a>
-                ) : (
-                  <span className="border border-gray-800 text-zinc-600 px-5 py-2.5 rounded-xl text-sm font-medium cursor-not-allowed">No Repository</span>
-                )}
-              </div>
-            </motion.div>
-          )}
-
-          {/* KONTEN TAB: CERTIFICATES */}
-          {activeTab === "certificates" && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-              {certificatesData.map((cert, idx) => (
-                <div
-                  key={idx}
-                  onClick={() => setSelectedCert(cert.image)}
-                  className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden cursor-pointer hover:border-blue-500/50 transition-all hover:-translate-y-1 p-4 group"
-                >
-                  <div className="relative h-48 rounded-lg overflow-hidden border border-gray-800 mb-4">
-                    <Image src={cert.image} fill alt={cert.title} className="object-cover group-hover:scale-105 transition duration-300" />
-                  </div>
-                  <h3 className="font-bold text-center text-sm text-gray-200">{cert.title}</h3>
-                  <p className="text-xs text-center text-blue-400 mt-1">{cert.issuer}</p>
-                </div>
-              ))}
-            </motion.div>
-          )}
-
-          {/* KONTEN TAB: TECH STACK */}
-          {activeTab === "techstack" && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 max-w-4xl mx-auto">
-              {techStackData.map((tech, idx) => (
-                <div key={idx} className="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center hover:border-blue-500/50 transition flex flex-col items-center justify-center gap-3">
-                  <div className="relative w-12 h-12 flex items-center justify-center">
-                    <Image 
-                      src={tech.icon} 
-                      alt={tech.name} 
-                      width={48} 
-                      height={48} 
-                      className="object-contain" 
-                    />
-                  </div>
-                  <span className="font-bold text-sm text-gray-200">{tech.name}</span>
-                </div>
-              ))}
-            </motion.div>
-          )}
-
         </section>
 
         {/* MODAL POPUP UNTUK SERTIFIKAT */}
         {selectedCert && (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="relative bg-gray-900 border border-gray-800 p-4 rounded-2xl max-w-3xl w-full">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4 backdrop-blur-sm">
+            <div className="relative w-full max-w-3xl rounded-lg border border-line bg-coal p-4">
               <button
                 onClick={() => setSelectedCert(null)}
-                className="absolute top-4 right-4 bg-zinc-800 p-2 rounded-full text-gray-400 hover:text-white transition"
+                aria-label="Close"
+                className="absolute right-4 top-4 z-10 cursor-pointer rounded-full bg-ink p-2 text-mist transition-colors hover:text-paper"
               >
                 <FaTimes size={18} />
               </button>
-              <div className="relative h-[400px] w-full mt-6">
-                <Image src={selectedCert} fill alt="Sertifikat" className="object-contain rounded-lg" />
+              <div className="relative mt-12 h-[60svh] w-full">
+                <Image src={selectedCert} fill alt="Certificate" className="object-contain" />
               </div>
             </div>
           </div>
         )}
 
         {/* CONTACT SECTION */}
-        <section id="contact" className="scroll-mt-24 py-28 px-6 border-t border-zinc-800">
-          <div className="max-w-4xl mx-auto text-center">
-            <p className="text-zinc-400 text-lg mb-4">Have a project in mind?</p>
-            <h2 className="text-4xl md:text-6xl font-bold text-white leading-tight">
-              Let's <span className="text-blue-500">build</span> something <br /> great.
-            </h2>
-            <div className="mt-10">
-              <a
-                href="mailto:fauzanbayu123@gmail.com"
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-medium text-white transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-zinc-100 hover:text-black shadow-lg"
-              >
-                <FaMailBulk size={20} /> Get In Touch
-              </a>
-            </div>
-            
-            <div className="mt-10 flex items-center justify-center gap-2 text-sm">
-              <span className="text-zinc-500">Local Time</span>
-              <span className="text-zinc-600">•</span>
-              <span className="font-medium text-white">
-                {new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
-              </span>
-            </div>
-          </div>
+        <section id="contact" className="on-paper scroll-mt-24 px-6 py-32 text-center">
+          <p className="text-mist">Have a project in mind?</p>
+          <h2 className="mx-auto mt-5 max-w-3xl text-5xl font-medium leading-tight md:text-7xl">
+            Let&apos;s build something great.
+          </h2>
+          <a href="mailto:fauzanbayu123@gmail.com" className="btn-ring mt-10">
+            Get in touch <FaPlay size={9} />
+          </a>
+          <p className="mt-10 min-h-5 text-sm text-mist">{localTime && `Local time ${localTime}`}</p>
         </section>
 
         {/* FOOTER */}
-        <footer className="bg-black text-gray-400 border-t border-gray-900">
-          <div className="max-w-7xl mx-auto px-6 py-16">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
+        <footer className="border-t border-line text-mist">
+          <div className="mx-auto max-w-6xl px-6 py-16 md:px-10">
+            <div className="grid gap-12 md:grid-cols-[2fr_1fr_1fr]">
               <div>
-                <h2 className="text-2xl font-bold text-white">
-                  Fauzan <span className="text-blue-600">Bayu</span> Samudra.
-                </h2>
-                <p className="mt-4 text-sm text-gray-500 leading-relaxed">
-                  Fresh Graduate Informatika yang berfokus pada Web Development,
-                  UI/UX, serta pengembangan aplikasi modern yang responsif.
+                <p className="font-display text-2xl text-paper">Fauzan Bayu Samudra</p>
+                <p className="mt-4 max-w-sm text-sm leading-relaxed">
+                  Informatics fresh graduate focused on web development, UI/UX, and
+                  modern, responsive applications.
                 </p>
+                <div className="mt-6">
+                  <SocialLinks />
+                </div>
               </div>
 
-              <div>
-                <h3 className="font-semibold tracking-widest text-white uppercase text-sm mb-6">Navigasi</h3>
+              <nav aria-label="Footer">
+                <h3 className="mb-5 text-lg text-paper">Navigation</h3>
                 <ul className="space-y-3 text-sm">
-                  <li><Link href="#home" className="hover:text-blue-600 transition">Home</Link></li>
-                  <li><Link href="#about" className="hover:text-blue-600 transition">About</Link></li>
-                  <li><Link href="#showcase" className="hover:text-blue-600 transition">Portfolio</Link></li>
-                  <li><Link href="#contact" className="hover:text-blue-600 transition">Contact</Link></li>
+                  <li><Link href="#home" className="transition-colors hover:text-volt">Home</Link></li>
+                  <li><Link href="#about" className="transition-colors hover:text-volt">About</Link></li>
+                  <li><Link href="#showcase" className="transition-colors hover:text-volt">Portfolio</Link></li>
+                  <li><Link href="#contact" className="transition-colors hover:text-volt">Contact</Link></li>
                 </ul>
-              </div>
+              </nav>
 
               <div>
-                <h3 className="font-semibold tracking-widest text-white uppercase text-sm mb-6">Skills</h3>
+                <h3 className="mb-5 text-lg text-paper">Skills</h3>
                 <ul className="space-y-3 text-sm">
                   <li>Laravel Development</li>
                   <li>Next.js Development</li>
@@ -928,29 +727,14 @@ export default function Home() {
                   <li>WordPress Development</li>
                 </ul>
               </div>
-
-              <div>
-                <h3 className="font-semibold tracking-widest text-white uppercase text-sm mb-6">Social Media</h3>
-                <div className="flex gap-4">
-                  <a href="www.linkedin.com/in/fauzan-bayu-samudra-3061a1440" target="_blank" className="w-10 h-10 rounded-full border border-gray-800 flex items-center justify-center hover:bg-blue-600 hover:text-white transition">
-                    <FaLinkedinIn size={16} />
-                  </a>
-                  <a href="https://github.com/Bayusmd" target="_blank" className="w-10 h-10 rounded-full border border-gray-800 flex items-center justify-center hover:bg-gray-800 hover:text-white transition">
-                    <FaGithub size={16} />
-                  </a>
-                  <a href="https://www.instagram.com/bayu_samudra.id" target="_blank" className="w-10 h-10 rounded-full border border-gray-800 flex items-center justify-center hover:bg-pink-600 hover:text-white transition">
-                    <FaInstagram size={16} />
-                  </a>
-                </div>
-              </div>
             </div>
 
-            <div className="border-t border-gray-900 mt-14 pt-8 text-center text-xs text-gray-600">
-              © 2026 <span className="text-blue-600">Fauzan Bayu Samudra</span>. All rights reserved.
-            </div>
+            <p className="mt-14 border-t border-line pt-8 text-center text-xs">
+              © 2026 Fauzan Bayu Samudra. All rights reserved.
+            </p>
           </div>
         </footer>
       </main>
-    </>
+    </MotionConfig>
   );
 }

@@ -14,9 +14,10 @@ import Image from "next/image";
 const W = 420;
 const H = 640;
 const CLIP = { x: W / 2, y: 120 }; // titik tali bertemu klip kartu
+// Titik gantung jauh di atas agar ujung tali keluar dari layar
 const ANCHORS = [
-  { x: 130, y: -80 }, // tali kiri
-  { x: 290, y: -80 }, // tali kanan
+  { x: 10, y: -380 }, // tali kiri
+  { x: 410, y: -380 }, // tali kanan
 ];
 
 export default function IdCardLanyard({ play = true }: { play?: boolean }) {
@@ -126,7 +127,7 @@ export default function IdCardLanyard({ play = true }: { play?: boolean }) {
                   y1={a.y}
                   x2={x2}
                   y2={y2}
-                  stroke="#3a3a3a"
+                  stroke="#fefff9"
                   strokeWidth={15}
                   opacity={0.35}
                 />
@@ -140,7 +141,7 @@ export default function IdCardLanyard({ play = true }: { play?: boolean }) {
                   y1={a.y}
                   x2={x2}
                   y2={y2}
-                  stroke="#0a0a0a"
+                  stroke="#bee83e"
                   strokeWidth={14}
                   strokeLinecap="butt"
                 />
@@ -148,25 +149,25 @@ export default function IdCardLanyard({ play = true }: { play?: boolean }) {
 
               {/* Teks di tali */}
               <text
-                fill="#e5e5e5"
+                fill="#1a1a1a"
                 fontSize={7}
-                fontFamily="ui-monospace, monospace"
-                letterSpacing={3}
+                fontWeight={700}
+                letterSpacing={2}
                 dy={2.5}
               >
-                <textPath href="#lanyard-left" startOffset="25%">
-                  ID CARD &nbsp;&nbsp;&nbsp; ID CARD
+                <textPath href="#lanyard-left" startOffset="12%">
+                  Fauzan Bayu Samudra
                 </textPath>
               </text>
               <text
-                fill="#e5e5e5"
+                fill="#1a1a1a"
                 fontSize={7}
-                fontFamily="ui-monospace, monospace"
-                letterSpacing={3}
+                fontWeight={700}
+                letterSpacing={2}
                 dy={2.5}
               >
-                <textPath href="#lanyard-right" startOffset="25%">
-                  ID CARD &nbsp;&nbsp;&nbsp; ID CARD
+                <textPath href="#lanyard-right" startOffset="12%">
+                  Fauzan Bayu Samudra
                 </textPath>
               </text>
             </svg>
@@ -190,25 +191,28 @@ export default function IdCardLanyard({ play = true }: { play?: boolean }) {
               className="absolute z-20 cursor-grab touch-none"
             >
               {/* Klip penghubung tali ke kartu */}
-              <div className="absolute -top-3 left-1/2 z-10 h-6 w-6 -translate-x-1/2 rounded-sm bg-neutral-950 ring-1 ring-neutral-700" />
+              <div className="absolute -top-3 left-1/2 z-10 h-6 w-6 -translate-x-1/2 rounded-sm bg-coal ring-1 ring-volt" />
 
               {/* Kartu */}
-              <div className="relative h-[300px] w-[220px] rounded-2xl bg-white p-2.5 shadow-[0_25px_60px_rgba(0,0,0,0.8)]">
+              <div className="relative h-[300px] w-[220px] flex flex-col rounded-2xl bg-paper p-2.5 pt-5 text-ink shadow-[0_30px_70px_rgba(0,0,0,0.55)]">
                 {/* Lubang gantungan */}
-                <div className="absolute left-1/2 top-1 h-1.5 w-8 -translate-x-1/2 rounded-full bg-neutral-300" />
+                <div className="absolute left-1/2 top-2 h-1.5 w-8 -translate-x-1/2 rounded-full bg-ink/20" />
 
-                <div className="relative h-full w-full overflow-hidden rounded-lg bg-neutral-900">
+                <div className="relative w-full flex-1 overflow-hidden rounded-lg bg-coal">
                   <Image
                     src="/bayu2.jpg"
                     alt="Fauzan Bayu Samudra"
                     fill
                     priority
                     draggable={false}
-                    className="pointer-events-none object-cover"
+                    sizes="220px"
+                    className="pointer-events-none object-cover object-top"
                   />
                   {/* Kilau cahaya diagonal halus */}
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-transparent" />
                 </div>
+                <p className="pt-2.5 text-center font-display text-base leading-tight">Fauzan Bayu Samudra</p>
+                <p className="text-center text-[10px] text-ink/60">Fullstack web developer</p>
               </div>
             </motion.div>
           </div>

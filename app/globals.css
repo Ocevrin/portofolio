@@ -1,30 +1,157 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #1a1a1a;
+  --color-coal: #232323;
+  --color-paper: #fefff9;
+  --color-mist: #a6a7a1;
+  --color-volt: #bee83e;
+  --color-line: rgb(254 255 249 / 0.14);
+  --color-olive: #4b6609;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-manrope), sans-serif;
+  --font-display: var(--font-bodoni), serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
 }
 
-html {
-  scroll-behavior: smooth;
+/* Bagian berlatar off-white: warna teks sekunder dan garis ikut menyesuaikan */
+.on-paper {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  --color-mist: #585a53;
+  --color-line: rgb(26 26 26 / 0.14);
+}
+
+.on-volt {
+  background: var(--color-volt);
+  color: var(--color-ink);
+  --color-mist: #2f3a10;
+  --color-line: rgb(26 26 26 / 0.22);
+}
+
+.on-coal {
+  background: var(--color-coal);
+}
+
+.on-paper :focus-visible,
+.on-volt :focus-visible {
+  outline-color: var(--color-ink);
+}
+
+/* Kartu proyek menumpuk saat di-scroll, hanya jika layar cukup besar untuk memuat satu kartu penuh */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .stack-card {
+    position: sticky;
+  }
+}
+
+/* Tombol dengan cincin cahaya berputar */
+@property --ring-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer components {
+  .btn-ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    padding: 0.8rem 1.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-paper);
+    background: linear-gradient(#333, #1f1f1f 55%, #161616);
+    box-shadow:
+      0 10px 30px -12px rgb(0 0 0 / 0.8),
+      0 0 26px -8px rgb(190 232 62 / 0.55),
+      inset 0 1px 0 rgb(255 255 255 / 0.1);
+    transition: box-shadow 0.3s;
+  }
+
+  .btn-ring:hover {
+    box-shadow:
+      0 10px 30px -12px rgb(0 0 0 / 0.8),
+      0 0 30px -4px rgb(190 232 62 / 0.85),
+      inset 0 1px 0 rgb(255 255 255 / 0.1);
+  }
+
+  .btn-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--ring-angle),
+      #26300a,
+      var(--color-volt) 22deg,
+      var(--color-paper) 30deg,
+      var(--color-volt) 44deg,
+      #1f2808 80deg,
+      #6f8c1f 120deg,
+      var(--color-paper) 156deg,
+      var(--color-volt) 170deg,
+      #1c2408 230deg,
+      var(--color-volt) 300deg,
+      #26300a
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: ring-spin 6s linear infinite;
+  }
+}
+
+@keyframes ring-spin {
+  to {
+    --ring-angle: 360deg;
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-ring::before {
+    animation: none;
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-volt);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-volt);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
