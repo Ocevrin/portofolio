@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#141414"/>
+  <g transform="translate(-6 0)">
+    <!-- stem with rounded curl -->
+    <path d="M128 168 L186 112 H238 V400 H198 C150 400 128 372 128 336 Z" fill="#FAFAF4"/>
+    <!-- top bowl -->
+    <path d="M254 112 H318 C372 112 402 142 402 180 C402 216 376 240 334 244 H254 Z" fill="#C4EA4A"/>
+    <!-- bottom bowl -->
+    <path d="M254 260 H340 C398 260 434 296 434 332 C434 372 398 400 340 400 H254 Z" fill="#FAFAF4"/>
+    <!-- fold shadow -->
+    <path d="M254 260 H322 L254 322 Z" fill="#B9B9AF"/>
+  </g>
+</svg>

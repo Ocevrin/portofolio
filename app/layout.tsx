@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Fauzan Bayu Samudra",
   description: "Portfolio of Fauzan Bayu Samudra, fullstack web developer",
    icons: {
-    icon: "/logo.png",},
+    icon: "/logo-b-dark.svg",},
 };
 
 export default function RootLayout({

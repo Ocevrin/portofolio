@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { FaBars, FaTimes, FaPlay } from "react-icons/fa";
 
@@ -46,9 +47,7 @@ export default function Navbar({ show = true }: { show?: boolean }) {
         <nav className="flex items-center justify-between gap-4 rounded-full border border-line bg-ink/95 p-1.5 pl-2 shadow-lg shadow-black/30 backdrop-blur-md">
           {/* Logo monogram */}
           <a href="#home" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-volt font-display text-sm text-volt">
-              FB
-            </span>
+            <Image src="/logo-b-dark.svg" alt="" width={36} height={36} />
             <span className="font-display text-lg">Fauzan</span>
           </a>
 
